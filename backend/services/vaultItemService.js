@@ -16,7 +16,7 @@ const {
 // anything not in here is not a recognized item type.
 const FLEXIBLE_TYPES = [
   "password", "secret", "env", "dbCredential",
-  "note", "resource", "snippet", "person",
+  "note", "resource", "snippet", "person","website","pdf",
 ];
 
 // Which field(s) hold each type's content, and get bundled into one
@@ -28,6 +28,8 @@ const FLEXIBLE_TYPE_FIELDS = {
   dbCredential: ["dbConnectionUri"], // dbName/dbHost stay separate plaintext metadata
   note: ["noteContent"],
   resource: ["url", "whySaved", "whatToRemember"],
+  website: ["url", "whySaved", "whatToRemember"],
+  pdf: ["url", "whySaved"],
   snippet: ["language", "code"],
   person: ["name", "email", "phone", "company", "role"],
 };
@@ -219,6 +221,8 @@ o.locked = Boolean(o.sensitive) && !payload;
       case "resource":
         o.preview = { url: src.url || null, whySaved: src.whySaved || null };
         break;
+        case "website":
+      case "pdf":
       case "person":
         o.preview = { phone: src.phone || null, email: src.email || null };
         break;

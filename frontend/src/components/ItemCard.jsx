@@ -204,6 +204,8 @@ function Body({ item, onNeedUnlock }) {
       );
 
     case "resource":
+      case "website":
+    case "pdf":
       return (
         <div className="space-y-1.5">
           {isHttp(preview.url) ? (

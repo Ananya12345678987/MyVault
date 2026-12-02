@@ -6,6 +6,7 @@ import EnvironmentEditor from "./EnvironmentEditor";
 import DatabaseEditor from "./DatabaseEditor";
 import CodeEditor from "./CodeEditor";
 import ResourceEditor from "./ResourceEditor";
+import { WebsiteEditor, PdfEditor } from "./LinkEditor";
 import PersonEditor from "./PersonEditor";
 import { findDuplicateKey, newField, toRows, rowsToPayload, validateRows } from "../lib/fields";
 import { isEmptyHtml } from "../lib/noteHtml";
@@ -240,6 +241,48 @@ Object.assign(EDITORS, {
     }),
     validate: (d) => (d.title.trim() ? validateRows(d.fields) : "Enter a name."),
   },
+});
+
+// Website Links and PDF Links: a name, a web address and a short note.
+function linkCategory({ label, Component, nameMessage, urlMessage }) {
+  return {
+    label,
+    Component,
+    defaults: () => ({ title: "", sensitive: false, url: "", whySaved: "" }),
+    fromItem: (item) => ({
+      title: item.title || "",
+      sensitive: Boolean(item.sensitive),
+      url: item.url || "",
+      whySaved: item.whySaved || "",
+    }),
+    toPayload: (d) => ({
+      title: d.title.trim(),
+      sensitive: d.sensitive,
+      url: normalizeUrl(d.url),
+      whySaved: d.whySaved.trim(),
+    }),
+    validate: (d) => {
+      if (!d.title.trim()) return nameMessage;
+      if (!d.url.trim()) return urlMessage;
+      if (!safeHref(d.url)) return "Enter a web address starting with http:// or https://";
+      return "";
+    },
+  };
+}
+
+Object.assign(EDITORS, {
+  website: linkCategory({
+    label: "Website Link",
+    Component: WebsiteEditor,
+    nameMessage: "Enter the website name.",
+    urlMessage: "Enter the website link.",
+  }),
+  pdf: linkCategory({
+    label: "PDF Link",
+    Component: PdfEditor,
+    nameMessage: "Enter the PDF name.",
+    urlMessage: "Enter the PDF link.",
+  }),
 });
 
 export const hasEditor = (type) => Boolean(EDITORS[type]);

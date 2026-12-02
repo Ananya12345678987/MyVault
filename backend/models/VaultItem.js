@@ -44,6 +44,8 @@ const vaultItemSchema = new mongoose.Schema(
         "resource",
         "snippet",
         "person",
+        "website",
+        "pdf",
       ],
       required: true,
     },

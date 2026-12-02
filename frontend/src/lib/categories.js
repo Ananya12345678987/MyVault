@@ -7,6 +7,8 @@ import {
   UserRound,
   Shield,
   Link2,
+  Globe,
+  FileDown,
   Star,
   Archive,
   Trash2,
@@ -31,6 +33,8 @@ export const CATEGORIES = [
   { label: "Code", type: "snippet", icon: Code2 },
   { label: "People", type: "person", icon: UserRound },
     { label: "Resources", type: "resource", icon: Link2 },
+  { label: "Website Links", type: "website", icon: Globe },
+  { label: "PDF Links", type: "pdf", icon: FileDown },
 ];
 
 // Each type gets its own tint so cards are recognisable at a glance.
@@ -44,6 +48,8 @@ export const TYPE_STYLE = {
   snippet: { tile: "bg-sky-500/15 text-sky-300", ring: "hover:border-sky-400/40" },
   person: { tile: "bg-fuchsia-500/15 text-fuchsia-300", ring: "hover:border-fuchsia-400/40" },
   resource: { tile: "bg-indigo-500/15 text-indigo-300", ring: "hover:border-indigo-400/40" },
+  website: { tile: "bg-lime-600/15 text-lime-800", ring: "hover:border-lime-600/40" },
+  pdf: { tile: "bg-rose-500/15 text-rose-700", ring: "hover:border-rose-500/40" },
 };
 export const styleFor = (type) =>
   TYPE_STYLE[type] || { tile: "bg-vault-green/15 text-vault-green", ring: "hover:border-vault-green/40" };
@@ -62,7 +68,11 @@ export const TYPE_LABEL = {
   snippet: "Code",
   person: "Person",
   resource: "Resource",
+  website: "Website",
+  pdf: "PDF",
 };
+
+export const LINK_TABLE_TYPES = ["website", "pdf"];
 
 export const PERSON_GROUP_LABEL = {
   myself: "Myself",

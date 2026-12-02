@@ -19,7 +19,8 @@ import UnlockVault from "./UnlockVault";
 import ItemEditorModal from "../components/ItemEditorModal";
 import { hasEditor } from "../editors";
 import PeopleGroups from "../components/PeopleGroups";
-import { CATEGORIES, VIEW_TYPES, emptyTitleFor, emptyHintFor } from "../lib/categories";
+import LinksTable from "../components/LinksTable";
+import { CATEGORIES, VIEW_TYPES, LINK_TABLE_TYPES, emptyTitleFor, emptyHintFor } from "../lib/categories";
 
 const categories = CATEGORIES;
 
@@ -78,6 +79,8 @@ function Dashboard() {
         (i) =>
           i.title?.toLowerCase().includes(q) ||
           i.website?.toLowerCase().includes(q) ||
+          i.preview?.url?.toLowerCase().includes(q) ||
+          i.preview?.whySaved?.toLowerCase().includes(q) ||
           (i.fields || []).some((f) => f.key?.toLowerCase().includes(q)) ||
           (i.tags || []).some((t) => t.toLowerCase().includes(q))
       );
@@ -393,7 +396,16 @@ function Dashboard() {
             />
           )}
 
-          {!loading && !loadError && filteredItems.length > 0 && view !== "trash" && activeCategory !== "person" && (
+                    {!loading && !loadError && filteredItems.length > 0 && LINK_TABLE_TYPES.includes(activeCategory) && (
+            <LinksTable
+              items={filteredItems}
+              kind={activeCategory}
+              onOpen={openItem}
+              onDelete={moveToTrash}
+            />
+          )}
+
+          {!loading && !loadError && filteredItems.length > 0 && view !== "trash" && activeCategory !== "person" && !LINK_TABLE_TYPES.includes(activeCategory) && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filteredItems.map((item) => (
                 <ItemCard

@@ -9,6 +9,8 @@ const VALID_TYPES = [
   "resource",
   "snippet",
   "person",
+  "website",
+  "pdf",
 ];
 
 // Types where the user must explicitly choose whether the item is

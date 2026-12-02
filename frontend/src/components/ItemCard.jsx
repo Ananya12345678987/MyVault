@@ -243,7 +243,7 @@ function StarButton({ starred, onClick }) {
       aria-label={starred ? "Remove star" : "Add star"}
             aria-pressed={starred}
       title={starred ? "Remove star" : "Star"}
-      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-white/5 ${
+      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors hover:bg-surface-alt ${
         starred ? "text-amber" : "text-text-muted hover:text-amber"
       }`}
     >
@@ -330,7 +330,7 @@ export default function ItemCard({
               aria-label="More actions"
                             aria-haspopup="menu"
               aria-expanded={menuOpen}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-lg leading-none text-text-muted transition-colors hover:bg-white/5 hover:text-text"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-lg leading-none text-text-muted transition-colors hover:bg-surface-alt hover:text-text"
             >
               <span aria-hidden="true">⋮</span>
             </button>
@@ -338,7 +338,7 @@ export default function ItemCard({
             {menuOpen && (
                             <div
                 role="menu"
-                className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-xl shadow-black/70"
+                className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-xl border border-border bg-surface py-1 shadow-xl shadow-black/10"
               >
                 <button
                   type="button"

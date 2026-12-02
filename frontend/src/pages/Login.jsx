@@ -167,7 +167,7 @@ const { login, error, clearError } = useAuth();
 
               {/* Error */}
               {error && (
-                <div className="border border-red-900 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+                <div className="border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
                   {error}
                 </div>
               )}

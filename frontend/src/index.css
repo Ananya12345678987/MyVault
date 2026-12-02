@@ -6,8 +6,8 @@
 
 :root {
   font-family: 'IBM Plex Sans', sans-serif;
-    color: #2a3025;
-  background: #f4f2ea;
+    color: #262626;
+  background: #f7f7f5;
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,8 +28,8 @@ body,
 body {
     min-width: 320px;
   min-height: 100vh;
-    background: #f4f2ea;
-  color: #2a3025;
+    background: #f7f7f5;
+  color: #262626;
 }
 
 
@@ -46,19 +46,19 @@ button {
 
 
 ::selection {
-    background: #b9c8a8;
-  color: #2a3025;
+    background: #d9e3d3;
+  color: #262626;
 }
 
 /* Slim scrollbars that match the light theme. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #c3c9b3 transparent;
+  scrollbar-color: #d4d4d0 transparent;
 }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: #c3c9b3; border-radius: 999px; }
-*::-webkit-scrollbar-thumb:hover { background: #a9b196; }
+*::-webkit-scrollbar-thumb { background: #d4d4d0; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #b8b8b3; }
 
 /* Smoother, steadier scrolling. */
 html {

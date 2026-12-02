@@ -30,8 +30,8 @@ function UnlockVault({ onUnlocked, onCancel }) {
   }
 
         return (
-    <div className="modal-overlay fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/70 px-4 py-6">
-      <div className="modal-panel m-auto w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl shadow-black sm:p-8">
+    <div className="modal-overlay fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/40 backdrop-blur-sm px-4 py-6">
+      <div className="modal-panel m-auto w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl shadow-black/15 sm:p-8">
 
           {/* Brand */}
           <div className="mb-8 flex items-center justify-center gap-3">
@@ -108,7 +108,7 @@ function UnlockVault({ onUnlocked, onCancel }) {
 
                         {/* Error */}
             {error && (
-              <div className="rounded-xl border border-red-900 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+              <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
                 {error}
               </div>
             )}

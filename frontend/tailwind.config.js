@@ -8,15 +8,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "#F4F2EA",
+        bg: "#F7F7F5",
 
-        surface: "#FBFAF6",
-        "surface-alt": "#E8EBDD",
+        surface: "#FFFFFF",
+        "surface-alt": "#F0F0ED",
 
-        border: "#D3D8C4",
+        border: "#E4E4E0",
 
-        text: "#2A3025",
-        "text-muted": "#697160",
+        text: "#262626",
+        "text-muted": "#737373",
 
         "vault-green": "#5F7F5B",
         "vault-green-hover": "#4D6A4A",

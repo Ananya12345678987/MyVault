@@ -18,13 +18,12 @@ import AddMenu from "../components/AddMenu";
 import UnlockVault from "./UnlockVault";
 import ItemEditorModal from "../components/ItemEditorModal";
 import { hasEditor } from "../editors";
+import { normalizeUrl } from "../lib/links";
 import PeopleGroups from "../components/PeopleGroups";
 import LinksTable from "../components/LinksTable";
 import { CATEGORIES, VIEW_TYPES, LINK_TABLE_TYPES, emptyTitleFor, emptyHintFor } from "../lib/categories";
 
 const categories = CATEGORIES;
-
-
 
 function Dashboard() {
   const { user, vaultUnlocked, lock, logout } = useAuth();
@@ -38,6 +37,8 @@ function Dashboard() {
   const [editor, setEditor] = useState(null); // { mode: "create" | "edit", type, id }
   const [unlockRequest, setUnlockRequest] = useState(null);
   const [actionError, setActionError] = useState("");
+  const [focusLinkRow, setFocusLinkRow] = useState(0); // bumps to focus the new row of a links table
+  const [searchQuery, setSearchQuery] = useState("");
 
   // "all", "starred", "archived" and "trash" are VIEWS of the item list
   // (the backend filters them). Every other sidebar entry is a category.
@@ -46,9 +47,6 @@ function Dashboard() {
 
   // Adding makes no sense inside Starred / Archived / Trash.
   const canAdd = !["starred", "archived", "trash"].includes(activeCategory);
-  const [searchQuery, setSearchQuery] = useState("");
-
-
 
   async function fetchItems({ silent = false } = {}) {
     if (!silent) setLoading(true);
@@ -117,6 +115,12 @@ function Dashboard() {
   }
 
   function openAdd(type) {
+    // Website Links and PDF Links are filled in straight in their table.
+    if (LINK_TABLE_TYPES.includes(type)) {
+      setActiveCategory(type);
+      setFocusLinkRow((n) => n + 1);
+      return;
+    }
     if (hasEditor(type)) {
       setEditor({ mode: "create", type });
       return;
@@ -124,6 +128,39 @@ function Dashboard() {
   }
 
   const refresh = () => fetchItems({ silent: true });
+
+  // Save one row of a links table. `values` holds only what changed when
+  // editing a row. Resolves true when it was saved.
+  async function saveLink(type, id, values) {
+    setActionError("");
+    const payload = {};
+    if (values.title !== undefined) payload.title = values.title.trim();
+    if (values.url !== undefined) payload.url = normalizeUrl(values.url);
+    if (values.whySaved !== undefined) payload.whySaved = values.whySaved.trim();
+
+    if (payload.title === "") {
+      setActionError("The name cannot be empty.");
+      return false;
+    }
+    if (payload.url === "") {
+      setActionError("The link cannot be empty.");
+      return false;
+    }
+
+    try {
+      if (id) await api.updateVaultItem(id, payload);
+      else await api.createVaultItem({ type, sensitive: false, ...payload });
+      await refresh();
+      return true;
+    } catch (err) {
+      if (err.status === 423) {
+        setUnlockRequest({ retry: () => saveLink(type, id, values) });
+      } else {
+        setActionError(err.data?.details?.[0]?.msg || err.message);
+      }
+      return false;
+    }
+  }
 
   // Every category opens in its own editor.
   function openItem(id) {
@@ -173,10 +210,11 @@ function Dashboard() {
       await refresh();
     });
 
+  const isLinkTable = LINK_TABLE_TYPES.includes(activeCategory);
+  const activeLabel = categories.find((c) => c.type === activeCategory)?.label;
 
   return (
     <div className="min-h-screen bg-bg text-text">
-
       {unlockRequest && (
         <UnlockVault
           onCancel={() => setUnlockRequest(null)}
@@ -204,12 +242,17 @@ function Dashboard() {
 
       {/* Sidebar */}
       {mobileNavOpen && (
-  <div
-    className="fixed inset-0 z-30 bg-black/60 lg:hidden"
-    onClick={() => setMobileNavOpen(false)}
-  />
-)}
-<aside className={`fixed left-0 top-0 z-40 h-screen w-64 flex flex-col border-r border-border bg-bg transition-transform duration-200 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div
+          className="fixed inset-0 z-30 bg-black/60 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`fixed left-0 top-0 z-40 h-screen w-64 flex flex-col border-r border-border bg-bg transition-transform duration-200 lg:translate-x-0 ${
+          mobileNavOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex h-20 items-center border-b border-border px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center border border-vault-green">
@@ -238,14 +281,20 @@ function Dashboard() {
                 <button
                   key={category.type}
                   type="button"
-                 onClick={() => {
-  setActiveCategory(category.type);
-  setTypeFilter("all");
-  setActionError("");
-  setMobileNavOpen(false);
-}} 
-                  className={`group flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${category.type === "password" ? "!mt-5 relative before:absolute before:-top-2.5 before:left-0 before:right-0 before:border-t before:border-border" : ""} ${
-                    isActive ? "bg-surface-alt text-text" : "text-text-muted hover:bg-surface hover:text-text"
+                  onClick={() => {
+                    setActiveCategory(category.type);
+                    setTypeFilter("all");
+                    setActionError("");
+                    setMobileNavOpen(false);
+                  }}
+                  className={`group flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
+                    category.type === "password"
+                      ? "!mt-5 relative before:absolute before:-top-2.5 before:left-0 before:right-0 before:border-t before:border-border"
+                      : ""
+                  } ${
+                    isActive
+                      ? "bg-surface-alt text-text"
+                      : "text-text-muted hover:bg-surface hover:text-text"
                   }`}
                 >
                   <Icon size={17} className={isActive ? "text-vault-green" : "text-text-muted"} />
@@ -276,7 +325,9 @@ function Dashboard() {
         <div className="border-t border-border p-4">
           <div className="mb-3 px-2">
             <p className="truncate font-mono text-xs text-text">{user?.email}</p>
-            <p className={`mt-1 text-[11px] ${vaultUnlocked ? "text-vault-green" : "text-amber"}`}>{vaultUnlocked ? "Vault unlocked" : "Vault locked"}</p>
+            <p className={`mt-1 text-[11px] ${vaultUnlocked ? "text-vault-green" : "text-amber"}`}>
+              {vaultUnlocked ? "Vault unlocked" : "Vault locked"}
+            </p>
           </div>
           <button
             type="button"
@@ -290,18 +341,21 @@ function Dashboard() {
       </aside>
 
       {/* Main */}
-            <main className="lg:pl-64 w-full">
+      <main className="lg:pl-64 w-full">
         <header className="sticky top-0 z-10 flex h-20 items-center justify-between border-b border-border bg-bg/95 px-6 backdrop-blur lg:px-10">
           <div className="flex items-center gap-3">
             <button
-  type="button"
-  onClick={() => setMobileNavOpen(true)}
-  className="mr-1 text-text-muted hover:text-text lg:hidden"
->
-  <Menu size={20} />
-</button>
-<div className="relative w-full max-w-xs md:w-72">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="mr-1 text-text-muted hover:text-text lg:hidden"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="relative w-full max-w-xs md:w-72">
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+              />
               <input
                 type="search"
                 value={searchQuery}
@@ -329,14 +383,14 @@ function Dashboard() {
                 SECURE STORAGE
               </p>
               <h1 className="font-heading text-4xl font-semibold tracking-tight">
-                {activeCategory === "all" ? "All items" : categories.find((c) => c.type === activeCategory)?.label}
+                {activeCategory === "all" ? "All items" : activeLabel}
               </h1>
               <p className="mt-2 text-sm text-text-muted">
                 {filteredItems.length} item{filteredItems.length === 1 ? "" : "s"}
               </p>
             </div>
 
-<AddMenu activeCategory={activeCategory} onAdd={openAdd} />
+            <AddMenu activeCategory={activeCategory} onAdd={openAdd} />
           </div>
 
           {loading && <p className="mt-8 text-text-muted text-sm">Loading…</p>}
@@ -345,23 +399,30 @@ function Dashboard() {
 
           {actionError && <p className="mt-6 text-danger text-sm">{actionError}</p>}
 
-          {!loading && !loadError && filteredItems.length === 0 && (
+          {/* Empty state (links tables handle their own empty state) */}
+          {!loading && !loadError && filteredItems.length === 0 && !isLinkTable && (
             <div className="mt-8 border border-dashed border-border px-6 py-20 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center border border-border bg-surface">
                 <Shield size={22} className="text-vault-green" />
               </div>
               <h2 className="mt-6 font-heading text-xl font-medium">
                 {!isView && searchQuery === ""
-                  ? `Nothing in ${categories.find((c) => c.type === activeCategory)?.label} yet`
+                  ? `Nothing in ${activeLabel} yet`
                   : emptyTitleFor(view, items.length === 0)}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-muted">
                 {items.length === 0
-                  ? (!isView && searchQuery === "" ? "Use Add to create the first one." : emptyHintFor(view))
+                  ? !isView && searchQuery === ""
+                    ? "Use Add to create the first one."
+                    : emptyHintFor(view)
                   : "Try a different category or search term."}
               </p>
               {canAdd && !isView && searchQuery === "" && (
-                <button type="button" onClick={() => openAdd(activeCategory)} className="btn-secondary mt-6 gap-2">
+                <button
+                  type="button"
+                  onClick={() => openAdd(activeCategory)}
+                  className="btn-secondary mt-6 gap-2"
+                >
                   <Plus size={16} />
                   Add your first item
                 </button>
@@ -369,7 +430,8 @@ function Dashboard() {
             </div>
           )}
 
-{!loading && !loadError && filteredItems.length > 0 && view === "trash" && (
+          {/* Trash */}
+          {!loading && !loadError && filteredItems.length > 0 && view === "trash" && (
             <TrashTable
               items={filteredItems}
               onRestore={restoreItem}
@@ -378,6 +440,7 @@ function Dashboard() {
             />
           )}
 
+          {/* People (grouped) */}
           {!loading && !loadError && filteredItems.length > 0 && activeCategory === "person" && (
             <PeopleGroups
               items={filteredItems}
@@ -396,31 +459,40 @@ function Dashboard() {
             />
           )}
 
-                    {!loading && !loadError && filteredItems.length > 0 && LINK_TABLE_TYPES.includes(activeCategory) && (
+          {/* Website Links / PDF Links table (also shown when empty, so rows can be added) */}
+          {!loading && !loadError && isLinkTable && (
             <LinksTable
               items={filteredItems}
               kind={activeCategory}
-              onOpen={openItem}
+              onSave={(id, values) => saveLink(activeCategory, id, values)}
+              onOpenFull={openItem}
               onDelete={moveToTrash}
+              focusSignal={focusLinkRow}
             />
           )}
 
-          {!loading && !loadError && filteredItems.length > 0 && view !== "trash" && activeCategory !== "person" && !LINK_TABLE_TYPES.includes(activeCategory) && (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredItems.map((item) => (
-                <ItemCard
-                  key={item._id}
-                  item={item}
-                  onOpen={openItem}
-                  onToggleStar={toggleStar}
-                  onArchive={archiveItem}
-                  onUnarchive={unarchiveItem}
-                  onDelete={moveToTrash}
-                  onNeedUnlock={(retry) => setUnlockRequest({ retry })}
-                />
-              ))}
-            </div>
-          )}
+          {/* Everything else: card grid */}
+          {!loading &&
+            !loadError &&
+            filteredItems.length > 0 &&
+            view !== "trash" &&
+            activeCategory !== "person" &&
+            !isLinkTable && (
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                {filteredItems.map((item) => (
+                  <ItemCard
+                    key={item._id}
+                    item={item}
+                    onOpen={openItem}
+                    onToggleStar={toggleStar}
+                    onArchive={archiveItem}
+                    onUnarchive={unarchiveItem}
+                    onDelete={moveToTrash}
+                    onNeedUnlock={(retry) => setUnlockRequest({ retry })}
+                  />
+                ))}
+              </div>
+            )}
         </div>
       </main>
     </div>

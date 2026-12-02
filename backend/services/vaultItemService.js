@@ -218,11 +218,11 @@ o.locked = Boolean(o.sensitive) && !payload;
           description: src.notes || null,
         };
         break;
-      case "resource":
+            case "resource":
+      case "website":
+      case "pdf":
         o.preview = { url: src.url || null, whySaved: src.whySaved || null };
         break;
-        case "website":
-      case "pdf":
       case "person":
         o.preview = { phone: src.phone || null, email: src.email || null };
         break;

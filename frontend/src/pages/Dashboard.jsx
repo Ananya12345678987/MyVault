@@ -10,6 +10,7 @@ import {
   Menu,
 } from "lucide-react";
 
+import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 import * as api from "../lib/api";
 import ItemCard from "../components/ItemCard";
@@ -254,17 +255,9 @@ function Dashboard() {
         }`}
       >
         <div className="flex h-20 items-center border-b border-border px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center border border-vault-green">
-              <Shield size={17} className="text-vault-green" />
-            </div>
-            <div>
-              <p className="font-heading font-semibold">MyVault</p>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-muted">
-                PRIVATE STORAGE
-              </p>
-            </div>
-          </div>
+          <div className="flex h-20 items-center border-b border-border px-6">
+  <Logo />
+</div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-6">

@@ -50,15 +50,46 @@ button {
   color: #2a3025;
 }
 
-/* Slim dark scrollbars instead of the bright default ones. */
+/* Slim scrollbars that match the light theme. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2f37 transparent;
+  scrollbar-color: #c3c9b3 transparent;
 }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: #2a2f37; border-radius: 999px; }
-*::-webkit-scrollbar-thumb:hover { background: #3a414c; }
+*::-webkit-scrollbar-thumb { background: #c3c9b3; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #a9b196; }
+
+/* Smoother, steadier scrolling. */
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable; /* no layout jump when a scrollbar appears */
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.overscroll-contain { overscroll-behavior: contain; }
+
+/* Modals: fade the backdrop, slide the panel up. */
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+.modal-overlay { animation: overlay-in 150ms ease-out; }
+.modal-panel { animation: panel-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Don't let iOS zoom the page when a field is focused. */
+@media (max-width: 640px) {
+  input, textarea, select { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .modal-overlay, .modal-panel { animation: none; }
+}
 
 @layer components {
   .btn-primary {

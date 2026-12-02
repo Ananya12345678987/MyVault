@@ -13,6 +13,7 @@ import {
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
 import * as api from "../lib/api";
+import useScrollLock from "../hooks/useScrollLock";
 import ItemCard from "../components/ItemCard";
 import TrashTable from "../components/TrashTable";
 import AddMenu from "../components/AddMenu";
@@ -65,6 +66,9 @@ function Dashboard() {
   useEffect(() => {
     fetchItems();
   }, [view, vaultUnlocked]);
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [activeCategory]);
+useScrollLock(mobileNavOpen);
 
   const filteredItems = useMemo(() => {
     let list = items;

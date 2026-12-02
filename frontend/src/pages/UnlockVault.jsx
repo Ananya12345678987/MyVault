@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Eye, EyeOff, LockKeyhole, ArrowRight } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+import useScrollLock from "../hooks/useScrollLock";
 
 function UnlockVault({ onUnlocked, onCancel }) {
-const { user, unlock, error, clearError } = useAuth();
+  const { user, unlock, error, clearError } = useAuth();
+  useScrollLock();
 
   const [masterPassword, setMasterPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -28,8 +30,8 @@ const { user, unlock, error, clearError } = useAuth();
   }
 
         return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-      <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-8 shadow-2xl shadow-black">
+    <div className="modal-overlay fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/70 px-4 py-6">
+      <div className="modal-panel m-auto w-full max-w-md rounded-3xl border border-border bg-surface p-6 shadow-2xl shadow-black sm:p-8">
 
           {/* Brand */}
           <div className="mb-8 flex items-center justify-center gap-3">
